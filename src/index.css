@@ -2053,3 +2053,117 @@ body, #root, .hurr-app { min-width: 0; overflow-x: clip; }
   .hurr-product-row__bottom { align-items: stretch; }
   .hurr-product-row__add { width: 100%; }
 }
+
+
+
+/* ===== HURR storefront refinement: reference-led, mobile-first ===== */
+.hurr-app { background-color:#080705; }
+.hurr-app main { width:100%; min-width:0; }
+.hurr-app .hurr-ornate-heading {
+  display:flex; align-items:center; justify-content:center; flex-wrap:nowrap;
+  width:100%; max-width:100%; min-width:0; white-space:normal;
+  gap:clamp(7px,2vw,18px); text-align:center; line-height:1.45;
+}
+.hurr-app .hurr-ornate-heading > span {
+  display:block; flex:0 1 auto; min-width:0; white-space:nowrap;
+  word-break:keep-all; overflow-wrap:normal; line-height:1.55;
+}
+.hurr-app .hurr-ornate-heading::before,
+.hurr-app .hurr-ornate-heading::after {
+  flex:1 1 34px; width:auto; min-width:18px; max-width:76px;
+}
+.hurr-app .hurr-catalog__heading { width:100%; max-width:100%; overflow:visible; }
+.hurr-app .hurr-catalog__eyebrow { display:block; letter-spacing:0; line-height:1.7; }
+.hurr-app .hurr-catalog__subtitle { line-height:1.8; }
+.hurr-app .hurr-catalog__toolbar { direction:rtl; }
+.hurr-app .hurr-product-list { width:100%; min-width:0; }
+.hurr-app .hurr-product-row {
+  grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+  min-height:230px; border-radius:16px;
+  background:
+    radial-gradient(ellipse at 78% 45%,rgba(161,105,33,.22),transparent 46%),
+    linear-gradient(110deg,#0d0906 0%,#171008 52%,#211507 100%);
+}
+.hurr-app .hurr-product-row__visual {
+  min-height:230px; border-left:1px solid rgba(190,145,66,.28);
+  background:
+    radial-gradient(ellipse at 52% 52%,rgba(211,163,72,.2),transparent 54%),
+    linear-gradient(135deg,rgba(30,19,8,.3),rgba(8,6,4,.08));
+}
+.hurr-app .hurr-product-row__bottle { width:min(64%,190px); height:205px; }
+.hurr-app .hurr-product-row__body {
+  justify-content:center; align-items:stretch; padding:20px clamp(14px,2.4vw,28px);
+}
+.hurr-app .hurr-product-row__topline { flex-direction:row; }
+.hurr-app .hurr-product-row__name { display:block; width:100%; margin-top:10px; white-space:normal; overflow-wrap:normal; word-break:normal; }
+.hurr-app .hurr-product-row__tagline,
+.hurr-app .hurr-product-row__description { overflow-wrap:normal; word-break:normal; }
+.hurr-app .hurr-product-row__rating { flex-wrap:wrap; }
+.hurr-app .hurr-product-row__bottom { align-items:center; }
+.hurr-app .hurr-product-row__price-wrap { align-items:flex-start; }
+.hurr-app .hurr-product-row__add { min-height:43px; padding-inline:clamp(10px,1.5vw,18px); }
+.hurr-app .hurr-collections { padding-top:20px; }
+.hurr-app .hurr-collection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.hurr-app .hurr-collection { height:112px; min-width:0; }
+.hurr-app .hurr-collection > div:last-child { min-width:0; }
+.hurr-app .hurr-collection > div:last-child > div { min-width:0; }
+.hurr-app .hurr-collection > div:last-child > div > span:first-child { line-height:1.5; }
+@media (min-width:900px) {
+  .hurr-app .hurr-product-row { min-height:260px; }
+  .hurr-app .hurr-product-row__visual { min-height:260px; }
+  .hurr-app .hurr-product-row__bottle { width:175px; height:225px; }
+}
+@media (max-width:767px) {
+  .hurr-app .hurr-collections { padding:16px 12px 18px; }
+  .hurr-app .hurr-collection-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+  .hurr-app .hurr-collection { height:92px; border-radius:12px; }
+  .hurr-app .hurr-collection > div:last-child { padding:8px 9px; gap:7px; }
+  .hurr-app .hurr-collection > div:last-child > div > span:first-child { font-size:13px; }
+  .hurr-app .hurr-collection > div:last-child > div > span:last-child { font-size:9px; padding:3px 7px; }
+  .hurr-app .hurr-collection svg { width:23px; height:23px; }
+  .hurr-app .hurr-catalog { padding:22px 12px 34px !important; }
+  .hurr-app .hurr-catalog__heading { margin-bottom:17px; }
+  .hurr-app .hurr-catalog__heading .hurr-ornate-heading { font-size:clamp(22px,6vw,29px) !important; }
+  .hurr-app .hurr-catalog__eyebrow { font-size:10px; }
+  .hurr-app .hurr-catalog__subtitle { font-size:15px; }
+  .hurr-app .hurr-catalog__toolbar { gap:8px; }
+  .hurr-app .hurr-product-row {
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    min-height:205px; border-radius:13px;
+  }
+  .hurr-app .hurr-product-row__visual { min-height:205px; }
+  .hurr-app .hurr-product-row__bottle { width: min(76%,145px); height:170px; }
+  .hurr-app .hurr-product-row__body { padding:12px 11px; }
+  .hurr-app .hurr-product-row__name { margin-top:7px; font-size:clamp(19px,5vw,23px); line-height:1.5; }
+  .hurr-app .hurr-product-row__tagline { font-size:10px; }
+  .hurr-app .hurr-product-row__description { font-size:10px; line-height:1.65; -webkit-line-clamp:2; }
+  .hurr-app .hurr-product-row__bottom { align-items:flex-start; flex-direction:column; gap:8px; padding-top:8px; }
+  .hurr-app .hurr-product-row__price { font-size:17px; }
+  .hurr-app .hurr-product-row__add { width:100%; min-height:38px; font-size:10px; }
+  .hurr-app .hurr-product-row__badge { top:8px; right:8px; }
+}
+@media (max-width:390px) {
+  .hurr-app .hurr-ornate-heading { gap:6px; font-size:21px !important; }
+  .hurr-app .hurr-ornate-heading::before,
+  .hurr-app .hurr-ornate-heading::after { min-width:12px; }
+  .hurr-app .hurr-catalog__heading .hurr-ornate-heading { font-size:21px !important; }
+  .hurr-app .hurr-product-row { grid-template-columns:minmax(0,1fr) minmax(0,.92fr); min-height:195px; }
+  .hurr-app .hurr-product-row__visual { min-height:195px; }
+  .hurr-app .hurr-product-row__bottle { width:90%; height:158px; }
+  .hurr-app .hurr-product-row__body { padding:10px 8px; }
+  .hurr-app .hurr-product-row__category { font-size:9px; }
+  .hurr-app .hurr-product-row__wish { width:26px; height:26px; }
+  .hurr-app .hurr-product-row__name { font-size:18px; }
+  .hurr-app .hurr-product-row__description { -webkit-line-clamp:1; }
+  .hurr-app .hurr-product-row__rating { gap:3px; }
+  .hurr-app .hurr-product-row__stars svg { width:9px; height:9px; }
+  .hurr-app .hurr-product-row__reviews { font-size:8px; }
+}
+@media (max-width:340px) {
+  .hurr-app .hurr-collection { height:82px; }
+  .hurr-app .hurr-collection > div:last-child > div > span:first-child { font-size:11px; }
+  .hurr-app .hurr-collection svg { width:19px; height:19px; }
+  .hurr-app .hurr-catalog__toolbar { flex-wrap:wrap; }
+  .hurr-app .hurr-catalog__search { flex:1 1 100%; }
+  .hurr-app .hurr-catalog__sort { flex:1 1 100%; justify-content:center; }
+}
