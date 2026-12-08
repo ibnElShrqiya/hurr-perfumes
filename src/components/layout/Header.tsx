@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
 import { BrandLogo } from '../common/BrandLogo';
 import { useStore } from '../../context/StoreContext';
-import { ShoppingBag, Heart, Search, X, Menu, Sun, Moon } from 'lucide-react';
+import { ShoppingBag, Heart, Search, X, Menu } from 'lucide-react';
 import { ProductCategory } from '../../types';
 
 interface HeaderProps {
   onOpenHome: () => void;
   onOpenBrandStory: () => void;
   onOpenFaq: () => void;
-  isLightMode: boolean;
-  onToggleTheme: () => void;
 }
 
 type NavItem = { label: string; category?: ProductCategory | 'all'; action?: () => void };
 
-export const Header: React.FC<HeaderProps> = ({ onOpenHome, onOpenBrandStory, onOpenFaq, isLightMode, onToggleTheme }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenHome, onOpenBrandStory, onOpenFaq }) => {
   const { cartCount, setIsCartOpen, setActiveCategory, searchQuery, setSearchQuery } = useStore();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -55,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenHome, onOpenBrandStory, on
         </nav>
 
         <a href="/" onClick={(event) => { event.preventDefault(); setActiveCategory('all'); onOpenHome(); setIsMobileMenuOpen(false); }} className="hurr-header-brand col-start-2 row-start-1 justify-self-center" aria-label="الصفحة الرئيسية - حُرّ">
-          <BrandLogo size="md" showSubtitle={false} variant={isLightMode ? 'monochrome' : 'gold'} />
+          <BrandLogo size="md" showSubtitle={false} variant="gold" />
         </a>
 
         <div className="hurr-header-actions col-start-3 row-start-1 hidden items-center justify-self-end xl:flex">
@@ -65,7 +63,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenHome, onOpenBrandStory, on
           </label>
           <button onClick={openCart} className="relative mx-2 flex min-w-12 flex-col items-center gap-0.5 text-[#f1dfbc] transition hover:text-[#f5cf70]" aria-label="السلة"><ShoppingBag className="h-5 w-5"/><span className="text-[10px]">السلة</span><span className="absolute -right-0.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-b from-[#ffe89e] to-[#d99b2d] text-[9px] font-bold text-[#211507]">{cartCount}</span></button>
           <button onClick={openWishlist} className="relative mx-2 flex min-w-12 flex-col items-center gap-0.5 text-[#f1dfbc] transition hover:text-[#f5cf70]" aria-label="المفضلة"><Heart className="h-5 w-5"/><span className="text-[10px]">المفضلة</span></button>
-          <button onClick={onToggleTheme} className="hurr-theme-toggle theme-nav-toggle mx-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#80643b] text-[#f1cf72] transition hover:bg-[#241a0d]" aria-label={isLightMode ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'} title={isLightMode ? 'الوضع الداكن' : 'الوضع الفاتح'}>{isLightMode ? <Moon className="h-4 w-4"/> : <Sun className="h-4 w-4"/>}</button>
         </div>
 
         <button onClick={openCart} className="hurr-mobile-cart col-start-3 row-start-1 hidden justify-self-end text-[#efc252]" aria-label={`السلة، ${cartCount} منتجات`}><ShoppingBag className="h-6 w-6"/><span className="absolute -right-2 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#f4cc66] text-[9px] font-bold text-[#211507]">{cartCount}</span></button>
@@ -78,7 +75,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenHome, onOpenBrandStory, on
         </nav>
         <div className="mt-3 border-t border-[#76572c]/35 pt-3">
           <button onClick={openWishlist} className="inline-flex items-center gap-2 text-xs text-[#e9d7b1]"><Heart className="h-4 w-4 text-[#e8be59]"/> المفضلة</button>
-          <button onClick={onToggleTheme} className="mr-5 inline-flex items-center gap-2 text-xs text-[#e9d7b1]" aria-label={isLightMode ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}>{isLightMode ? <Moon className="h-4 w-4 text-[#9a702c]"/> : <Sun className="h-4 w-4 text-[#e8be59]"/>}{isLightMode ? 'الوضع الداكن' : 'الوضع الفاتح'}</button>
         </div>
       </div>}
     </header>

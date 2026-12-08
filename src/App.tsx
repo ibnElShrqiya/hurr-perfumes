@@ -23,20 +23,12 @@ function MainApp() {
   );
   const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [faqTab, setFaqTab] = useState<'faq' | 'shipping' | 'returns'>('faq');
-  const [isLightMode, setIsLightMode] = useState(() =>
-    window.localStorage.getItem('hurr-theme') === 'light',
-  );
-
   const { quickViewProduct, setQuickViewProduct } = useStore();
 
   // Scroll to top on view changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentView]);
-
-  useEffect(() => {
-    window.localStorage.setItem('hurr-theme', isLightMode ? 'light' : 'dark');
-  }, [isLightMode]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -53,7 +45,7 @@ function MainApp() {
   };
 
   return (
-    <div className={`hurr-app min-h-screen flex flex-col selection:bg-[#C5A059] selection:text-[#0A0A0A] ${currentView === 'admin' ? 'admin-shell bg-[#080808] text-[#EDE8DC]' : `${isLightMode ? 'light-mode' : 'bg-[#080808] text-[#EDE8DC]'} justify-between`}`}>
+    <div className={`hurr-app min-h-screen flex flex-col selection:bg-[#C5A059] selection:text-[#0A0A0A] ${currentView === 'admin' ? 'admin-shell bg-[#080808] text-[#EDE8DC]' : `bg-[#080808] text-[#EDE8DC] justify-between`}`}>
       {/* The admin is a standalone workspace: no storefront/customer navigation. */}
       {currentView !== 'admin' && (
         <Header
@@ -64,8 +56,6 @@ function MainApp() {
           }}
           onOpenBrandStory={() => setCurrentView('brand_story')}
           onOpenFaq={() => handleOpenFaqWithTab('faq')}
-          isLightMode={isLightMode}
-          onToggleTheme={() => setIsLightMode((value) => !value)}
         />
       )}
 
