@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { supabase } from '../../lib/supabase';
 import { Product } from '../../types';
 import { useStore } from '../../context/StoreContext';
 import { BottleVisual } from '../common/BottleVisual';
@@ -37,6 +38,26 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [reviewCity, setReviewCity] = useState(selectedGovernorate.nameAr);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const averageRating = useMemo(() => reviews.length ? reviews.reduce((sum, item) => sum + Number(item.rating), 0) / reviews.length : 0, [reviews]);
+
+  useEffect(() => {
+    let active = true;
+    const loadReviews = async () => {
+      if (!supabase) return;
+      setReviewsLoading(true);
+      const { data, error } = await supabase.from('reviews').select('id, product_id, author_name, city, rating, comment, verified_purchase, created_at').eq('product_id', product.id).order('created_at', { ascending: false }).limit(100);
+      if (active) {
+        if (error) console.error('[HURR reviews]', error.message);
+        else setReviews(data || []);
+        setReviewsLoading(false);
+      }
+    };
+    void loadReviews();
+    return () => { active = false; };
+  }, [product.id]);
 
   const inWishlist = isInWishlist(product.id);
   const isOutOfStock = product.stock <= 0;
@@ -66,15 +87,29 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     }
   };
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewAuthor.trim() || !reviewComment.trim()) {
-      showToast('يرجى ملء جميع حقول التقييم', 'warning');
-      return;
-    }
-    showToast('شكراً لك! تم إرسال تقييمك وسيظهر بعد المراجعة', 'success');
-    setReviewAuthor('');
-    setReviewComment('');
+    if (!supabase) { showToast('تعذر الاتصال بخدمة التقييمات حالياً', 'error'); return; }
+    if (!reviewAuthor.trim() || !reviewComment.trim()) { showToast('يرجى كتابة اسمك وتجربتك', 'warning'); return; }
+    if (reviewAuthor.trim().length > 60 || reviewComment.trim().length > 1200) { showToast('الاسم بحد أقصى 60 حرفاً والتجربة 1200 حرف', 'warning'); return; }
+    setReviewSubmitting(true);
+    try {
+      let { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+        sessionData = { session: data.session } as typeof sessionData;
+      }
+      if (!sessionData.session?.user) throw new Error('تعذر إنشاء جلسة زائر.');
+      const { data, error } = await supabase.from('reviews').insert({ product_id: product.id, user_id: sessionData.session.user.id, author_name: reviewAuthor.trim(), city: reviewCity.trim() || null, rating: reviewRating, comment: reviewComment.trim() }).select('id, product_id, author_name, city, rating, comment, verified_purchase, created_at').single();
+      if (error) throw error;
+      setReviews((current) => [data, ...current]);
+      setReviewAuthor(''); setReviewComment(''); setReviewRating(5);
+      showToast('تم نشر تجربتك بنجاح، شكراً لمشاركتك', 'success');
+    } catch (error: any) {
+      console.error('[HURR review submit]', error);
+      showToast(error?.message?.includes('duplicate') ? 'سبق لك تقييم هذا العطر من هذا الجهاز' : 'تعذر نشر التقييم. تأكد من تطبيق تحديث قاعدة البيانات ثم حاول مجدداً.', 'error');
+    } finally { setReviewSubmitting(false); }
   };
 
   return (
@@ -128,8 +163,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
                 <div className="flex items-center gap-1 text-[#E5C378]">
                   <Star className="w-3.5 h-3.5 fill-[#D4AF37] text-[#D4AF37]" />
-                  <span className="font-semibold">{product.rating}</span>
-                  <span className="text-[#777]">({product.reviewsCount} تقييم)</span>
+                  <span className="font-semibold">{reviews.length ? averageRating.toFixed(1) : Number(product.rating || 0).toFixed(1)}</span>
+                  <span className="text-[#777]">({reviews.length} تقييم)</span>
                 </div>
               </div>
 
@@ -199,7 +234,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       : 'text-[#8A8275] hover:text-[#EDE8DC]'
                   }`}
                 >
-                  آراء العملاء في مصر ({product.reviews?.length || 0})
+                  تجارب العملاء ({reviews.length})
                 </button>
               </div>
 
@@ -268,33 +303,27 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {activeTab === 'reviews' && (
                 <div className="space-y-4 pt-4">
                   {/* Reviews List */}
-                  {product.reviews && product.reviews.length > 0 ? (
-                    <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
-                      {product.reviews.map((rev) => (
+                  {reviewsLoading ? <p className="text-xs text-[#777]">جارٍ تحميل التجارب...</p> : reviews.length ? (
+                    <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                      {reviews.map((rev) => (
                         <div key={rev.id} className="p-3 bg-[#141414] border border-[#222] rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#EDE8DC]">{rev.author}</span>
-                            <span className="text-[10px] text-[#777]">{rev.city} · {rev.date}</span>
+                            <span className="text-xs font-bold text-[#EDE8DC]">{rev.author_name}</span>
+                            <span className="text-[10px] text-[#777]">{rev.city || 'مصر'} · {new Date(rev.created_at).toLocaleDateString('ar-EG')}</span>
                           </div>
-                          <div className="flex items-center gap-1 text-[#D4AF37] text-xs my-1">
-                            {'★'.repeat(rev.rating)}
-                            {rev.verifiedPurchase && (
-                              <span className="text-[10px] text-emerald-400 mr-2 flex items-center gap-1">
-                                <CheckCircle className="w-3 h-3" /> مشترٍ موثوق
-                              </span>
-                            )}
+                          <div className="flex items-center gap-1 text-[#D4AF37] text-xs my-1">{'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}
+                            {rev.verified_purchase && <span className="text-[10px] text-emerald-400 mr-2 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> عملية شراء مؤكدة</span>}
                           </div>
                           <p className="text-xs text-[#9E9687] leading-relaxed">{rev.comment}</p>
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <p className="text-xs text-[#777]">كن أول من يكتب تقييماً لهذا العطر!</p>
-                  )}
+                  ) : <p className="text-xs text-[#777]">كن أول من يشارك تجربته مع هذا العطر!</p>}
 
                   {/* Add Review Quick Form */}
                   <form onSubmit={handleAddReview} className="p-3 bg-[#121212] border border-[#222] rounded-lg space-y-2">
-                    <span className="text-xs font-semibold text-[#E5C378] block">شاركنا رأيك في العطر:</span>
+                    <span className="text-xs font-semibold text-[#E5C378] block">شاركنا رأيك في العطر — يُنشر فوراً:</span>
+                    <div className="flex items-center gap-2" dir="rtl"><span className="text-[11px] text-[#9E9687]">تقييمك:</span>{[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setReviewRating(n)} aria-label={`${n} نجوم`} className={`text-2xl leading-none ${n <= reviewRating ? 'text-[#D4AF37]' : 'text-[#555]'}`}>★</button>)}</div>
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         type="text"
@@ -320,9 +349,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     />
                     <button
                       type="submit"
-                      className="px-4 py-1.5 bg-[#C5A059] text-[#0A0A0A] font-bold text-xs rounded hover:bg-[#D4AF37] transition-colors"
+                      disabled={reviewSubmitting}
+                      className="px-4 py-1.5 bg-[#C5A059] text-[#0A0A0A] font-bold text-xs rounded hover:bg-[#D4AF37] transition-colors disabled:opacity-50"
                     >
-                      إرسال التقييم
+                      {reviewSubmitting ? 'جارٍ النشر...' : 'نشر تجربتي الآن'}
                     </button>
                   </form>
                 </div>
